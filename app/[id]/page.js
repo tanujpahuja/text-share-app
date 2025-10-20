@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
+import Link from 'next/link'
 
 export default function TextDisplay() {
   const params = useParams()
@@ -10,8 +11,25 @@ export default function TextDisplay() {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
+    const fetchText = async () => {
+      try {
+        const response = await fetch(`/api/get-text/${params.id}`)
+        const data = await response.json()
+        
+        if (response.ok) {
+          setText(data.text)
+        } else {
+          setError(data.error || 'Text not found or expired')
+        }
+      } catch (error) {
+        setError('Failed to load text')
+      } finally {
+        setLoading(false)
+      }
+    }
+
     fetchText()
-  }, [])
+  }, [params.id])
 
   const fetchText = async () => {
     try {
